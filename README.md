@@ -62,3 +62,30 @@ Preview deployments will help us check changes before they become part of the li
 ## Our Goal
 
 Our goal is to build a reliable and user-friendly platform that helps people understand and manage their everyday health information more conveniently.
+
+## 9. Commit Message Guidelines
+
+To keep the project history organized and easy to understand, all team members should follow a consistent commit message format.
+
+Format:
+
+type: short description of changes
+
+Commit types:
+
+- feat: New features
+- fix: Bug fixes
+- docs: Documentation changes
+- style: Styling and formatting changes
+- refactor: Code improvements
+- test: Test-related changes
+- chore: Maintenance and configuration changes
+
+Commit messages should be short, meaningful and written in lowercase descriptions.
+
+Examples:
+
+- feat: create dashboard layout
+- fix: correct login validation
+- docs: update project overview
+- chore: update dependencies
