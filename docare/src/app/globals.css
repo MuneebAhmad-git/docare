@@ -61,3 +61,10 @@ body {
 .dark .text-white { color: #fff; }
 .dark input, .dark select, .dark textarea { color: #f1f5f9; }
 .dark input::placeholder, .dark textarea::placeholder { color: #94a3b8; }
+
+.app-bg {
+  background: linear-gradient(135deg, #e8f5ee, #f0f8f3, #dcebe1);
+}
+.dark .app-bg {
+  background: linear-gradient(135deg, #0a1a13, #0f2a1f, #0b1f17);
+}
