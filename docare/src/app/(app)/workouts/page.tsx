@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
+import { exerciseGroups } from "@/lib/exercises";
 import { createClient } from "@/lib/supabase/client";
 
 type Exercise = { exercise_name: string; sets: number; repetitions: number; weight_kg: number | null };
 type Workout = { workout_id: number; workout_date: string; duration_minutes: number; notes: string | null; exercises: Exercise[] };
 
-const blank = { exercise_name: "", sets: "", repetitions: "", weight_kg: "" };
+const OTHER = "__other";
+const blank = { exercise_name: "", custom: "", sets: "", repetitions: "", weight_kg: "" };
 const input = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm";
 const supabase = createClient();
 
@@ -37,6 +39,8 @@ export default function WorkoutsPage() {
 
   const setRow = (i: number, k: keyof typeof blank, v: string) =>
     setRows(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+  const patchRow = (i: number, patch: Partial<typeof blank>) =>
+    setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -99,7 +103,30 @@ export default function WorkoutsPage() {
 
         {rows.map((r, i) => (
           <div key={i} className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_1fr_auto]">
-            <input placeholder="Exercise" value={r.exercise_name} onChange={(e) => setRow(i, "exercise_name", e.target.value)} className={input} />
+                        <div className="space-y-2">
+              <select
+                value={r.custom === "1" ? OTHER : r.exercise_name}
+                onChange={(e) =>
+                  e.target.value === OTHER
+                    ? patchRow(i, { custom: "1", exercise_name: "" })
+                    : patchRow(i, { custom: "", exercise_name: e.target.value })
+                }
+                className={input}
+              >
+                <option value="">Select exercise</option>
+                {exerciseGroups.map((g) => (
+                  <optgroup key={g.group} label={g.group}>
+                    {g.items.map((n) => (
+                      <option key={n}>{n}</option>
+                    ))}
+                  </optgroup>
+                ))}
+                <option value={OTHER}>Other (type your own)</option>
+              </select>
+              {r.custom === "1" && (
+                <input placeholder="Exercise name" value={r.exercise_name} onChange={(e) => setRow(i, "exercise_name", e.target.value)} className={input} />
+              )}
+            </div>
             <input type="number" min="1" placeholder="Sets" value={r.sets} onChange={(e) => setRow(i, "sets", e.target.value)} className={input} />
             <input type="number" min="1" placeholder="Reps" value={r.repetitions} onChange={(e) => setRow(i, "repetitions", e.target.value)} className={input} />
             <input type="number" min="0" step="0.5" placeholder="Kg (optional)" value={r.weight_kg} onChange={(e) => setRow(i, "weight_kg", e.target.value)} className={input} />
