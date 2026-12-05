@@ -44,7 +44,11 @@ export default function AIAssistantPage() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: msg }),
+        body: JSON.stringify({
+          message: msg,
+          localDate: new Date().toLocaleDateString("en-CA"),
+          tzOffset: new Date().getTimezoneOffset(),
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
