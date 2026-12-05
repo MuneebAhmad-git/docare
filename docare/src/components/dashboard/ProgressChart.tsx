@@ -3,13 +3,9 @@
 import { useState } from "react";
 
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const datasets: Record<string, number[]> = {
-  "This Week": [20, 45, 70, 68, 38, 52, 85],
-  "Last Week": [35, 30, 55, 60, 50, 65, 58],
-};
 
-export default function ProgressChart() {
-  const [range, setRange] = useState("This Week");
+export default function ProgressChart({ datasets }: { datasets: Record<string, number[]> }) {
+  const [range, setRange] = useState(Object.keys(datasets)[0]);
   const values = datasets[range];
 
   const w = 420;
