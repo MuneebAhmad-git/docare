@@ -14,6 +14,8 @@ export default function AIAssistantPage() {
   const [pending, setPending] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [proposal, setProposal] = useState<{ action: unknown; label: string }[] | null>(null);
+  const [notice, setNotice] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -39,6 +41,8 @@ export default function AIAssistantPage() {
     setText("");
     setPending(msg);
     setError("");
+    setNotice("");
+    setProposal(null);
     setBusy(true);
     try {
       const res = await fetch("/api/chat", {
@@ -52,6 +56,7 @@ export default function AIAssistantPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
+      setProposal(data.actions?.length ? data.actions : null);
       setChat((c) => [...c, { interaction_id: Date.now(), user_message: msg, assistant_response: data.reply }]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -61,7 +66,21 @@ export default function AIAssistantPage() {
       setBusy(false);
     }
   }
-
+  async function confirmProposal() {
+    if (!proposal) return;
+    setBusy(true);
+    setError("");
+    const res = await fetch("/api/chat/log", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ actions: proposal.map((p) => p.action), tzOffset: new Date().getTimezoneOffset() }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setBusy(false);
+    if (!res.ok) return setError(data.error || "Could not save.");
+    setNotice(`Saved: ${data.saved.join("; ")}`);
+    setProposal(null);
+  }
   const bubbleUser = "ml-auto max-w-[80%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-violet-500 px-4 py-2 text-sm text-white";
     const bubbleBot = "max-w-[80%] rounded-2xl rounded-bl-sm bg-white px-4 py-2 text-sm shadow-sm";
 
@@ -91,6 +110,25 @@ export default function AIAssistantPage() {
         {busy && <div className={`${bubbleBot} text-slate-400`}>Thinking...</div>}
         <div ref={endRef} />
       </div>
+      {proposal && (
+        <div className="rounded-xl bg-emerald-50 p-4 text-sm">
+          <p className="mb-2 font-semibold">Save these entries?</p>
+          <ul className="mb-3 list-disc pl-5">
+            {proposal.map((p, i) => (
+              <li key={i}>{p.label}</li>
+            ))}
+          </ul>
+          <div className="flex gap-2">
+            <button onClick={confirmProposal} disabled={busy} className="rounded-full bg-emerald-500 px-4 py-1.5 text-white disabled:opacity-60">
+              Confirm
+            </button>
+            <button onClick={() => setProposal(null)} className="rounded-full border border-slate-300 px-4 py-1.5">
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+      {notice && <p className="text-sm text-emerald-600">{notice}</p>}
 
       {error && <p className="text-sm text-red-500">{error}</p>}
       <form onSubmit={send} className="flex gap-2">
