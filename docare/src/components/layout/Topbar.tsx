@@ -1,5 +1,6 @@
 import { Bell, Search } from "lucide-react";
 import MobileNav from "./MobileNav";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Topbar() {
   return (
@@ -13,6 +14,7 @@ export default function Topbar() {
           className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-slate-500"
         />
       </div>
+      <ThemeToggle />
       <button className="relative rounded-full p-2 hover:bg-white/70" aria-label="Notifications">
         <Bell className="h-5 w-5" />
         <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-400" />

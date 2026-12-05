@@ -24,3 +24,40 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark {
+  color-scheme: dark;
+  --color-white: #1e293b;
+  --color-slate-100: #273449;
+  --color-slate-200: #334155;
+  --color-slate-300: #475569;
+  --color-slate-500: #94a3b8;
+  --color-slate-600: #cbd5e1;
+  --color-slate-800: #f1f5f9;
+  --color-rose-50: #1f1420;
+  --color-rose-100: #3a2230;
+  --color-rose-200: #5a2f45;
+  --color-orange-50: #231a12;
+  --color-orange-100: #3a2a1a;
+  --color-orange-200: #5a3d1f;
+  --color-violet-50: #1a1730;
+  --color-violet-100: #2a2547;
+  --color-violet-200: #3d3566;
+  --color-violet-600: #a78bfa;
+  --color-violet-900: #ede9fe;
+  --color-emerald-50: #12241d;
+  --color-emerald-100: #1b3a2e;
+  --color-emerald-200: #245a44;
+  --color-emerald-600: #34d399;
+  --color-sky-50: #112030;
+  --color-sky-100: #1a3347;
+  --color-sky-200: #24506e;
+  --color-sky-600: #38bdf8;
+  --color-sky-700: #7dd3fc;
+}
+
+.dark .text-white { color: #fff; }
+.dark input, .dark select, .dark textarea { color: #f1f5f9; }
+.dark input::placeholder, .dark textarea::placeholder { color: #94a3b8; }
