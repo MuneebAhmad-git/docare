@@ -2,28 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  ClipboardList,
-  Dumbbell,
-  Apple,
-  Moon,
-  Activity,
-  Bot,
-  Settings,
-  HeartPulse,
-} from "lucide-react";
-
-const links = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/health-records", label: "Health Records", icon: ClipboardList },
-  { href: "/workouts", label: "Workouts", icon: Dumbbell },
-  { href: "/nutrition", label: "Nutrition", icon: Apple },
-  { href: "/sleep", label: "Sleep", icon: Moon },
-  { href: "/activity", label: "Activity", icon: Activity },
-  { href: "/ai-assistant", label: "AI Assistant", icon: Bot },
-  { href: "/settings", label: "Settings", icon: Settings },
-];
+import { HeartPulse } from "lucide-react";
+import { navLinks } from "./nav-links";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -36,23 +16,18 @@ export default function Sidebar() {
       </div>
 
       <nav className="flex flex-col gap-1">
-        {links.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href;
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
-                active
-                  ? "bg-violet-200/70 text-violet-900"
-                  : "text-slate-600 hover:bg-violet-100/60"
-              }`}
-            >
-              <Icon className="h-5 w-5" />
-              {label}
-            </Link>
-          );
-        })}
+        {navLinks.map(({ href, label, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
+              pathname === href ? "bg-violet-200/70 text-violet-900" : "text-slate-600 hover:bg-violet-100/60"
+            }`}
+          >
+            <Icon className="h-5 w-5" />
+            {label}
+          </Link>
+        ))}
       </nav>
 
       <div className="mt-auto rounded-2xl bg-orange-100 p-5 text-center text-sm font-semibold text-slate-800">
