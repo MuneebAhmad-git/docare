@@ -16,19 +16,23 @@ Rules:
 
 const avg = (a: number[]) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null);
 
-async function buildSummary(supabase: SupabaseClient): Promise<string> {
+async function buildSummary(supabase: SupabaseClient, localDate: string, tzOffset: number): Promise<string> {
+  const startOfToday = new Date(new Date(`${localDate}T00:00:00Z`).getTime() + tzOffset * 60000);
+  const weekdayIdx = ((new Date(`${localDate}T00:00:00Z`).getUTCDay() + 6) % 7) + 1; // 1 = Monday
+  const dayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   const since = new Date(Date.now() - 7 * 86400000);
   const sinceDate = since.toLocaleDateString("en-CA");
   const sinceIso = since.toISOString();
 
-  const [act, slp, wtr, wk, ml] = await Promise.all([
+    const [act, slp, wtr, wk, ml, plan] = await Promise.all([
     supabase.from("activity_log").select("steps, walking_minutes").gte("activity_date", sinceDate),
     supabase.from("sleep_logs").select("sleep_start, sleep_end").gte("sleep_end", sinceIso),
     supabase.from("water_logs").select("amount_ml, logged_at").gte("logged_at", sinceIso),
     supabase.from("workouts").select("duration_minutes, exercises(exercise_name)").gte("workout_date", sinceDate),
     supabase.from("meals").select("calories, protein_g, carbs_g, fat_g, meal_datetime").gte("meal_datetime", sinceIso),
+    supabase.from("workout_plan").select("day_of_week, focus, exercises").order("day_of_week")
   ]);
-
+  
   const lines: string[] = [];
 
   const steps = avg((act.data ?? []).map((a) => a.steps));
@@ -67,8 +71,7 @@ async function buildSummary(supabase: SupabaseClient): Promise<string> {
     );
   }
 
-    const startToday = new Date();
-    startToday.setHours(0, 0, 0, 0);
+    const startToday = startOfToday;
     const waterToday = (wtr.data ?? [])
     .filter((w) => new Date(w.logged_at) >= startToday)
     .reduce((a, w) => a + w.amount_ml, 0);
@@ -77,7 +80,21 @@ async function buildSummary(supabase: SupabaseClient): Promise<string> {
     .reduce((a, m) => a + m.calories, 0);
     lines.push(`Today so far: water ${waterToday} ml, calories eaten ${calToday}`);
 
-    return `\n\nThe user agreed to share this summary of their own logged data. It may be incomplete (only logged days). IMPORTANT: you DO have access to it. Ignore any earlier messages in this chat saying you can't see their data. Use it to answer and personalize general wellness advice. Do not treat it as a medical assessment.\n- ${lines.join("\n- ")}`;
+    const planRows = plan.data ?? [];
+  if (planRows.length) {
+    const text = planRows
+      .map((p) => {
+        const name = dayNames[p.day_of_week - 1];
+        if (p.focus === "Rest") return `${name}: Rest day`;
+        const ex = p.exercises?.length ? ` (${p.exercises.join(", ")})` : "";
+        return `${name}: ${p.focus}${ex}`;
+      })
+      .join("; ");
+    lines.push(`Weekly workout plan set by the user: ${text}`);
+  }
+  lines.push(`Today is ${dayNames[weekdayIdx - 1]} (${localDate}). If asked what to train today or on another day, answer from the weekly plan.`);
+
+  return `\n\nThe user agreed to share this summary of their own logged data. It may be incomplete (only logged days). IMPORTANT: you DO have access to it. Ignore any earlier messages in this chat saying you can't see their data. Use it to answer and personalize general wellness advice. Do not treat it as a medical assessment.\n- ${lines.join("\n- ")}`;
   
 }
 
@@ -87,6 +104,11 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "Not logged in." }, { status: 401 });
 
   const body = await request.json().catch(() => null);
+  const localDate =
+    typeof body?.localDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.localDate)
+      ? body.localDate
+      : new Date().toISOString().slice(0, 10);
+  const tzOffset = Number.isFinite(body?.tzOffset) && Math.abs(body.tzOffset) <= 840 ? body.tzOffset : 0;
   const message = typeof body?.message === "string" ? body.message.trim() : "";
   if (!message || message.length > 1000) {
     return NextResponse.json({ error: "Message must be 1 to 1000 characters." }, { status: 400 });
@@ -98,7 +120,7 @@ export async function POST(request: Request) {
   const { data: profile } = await supabase.from("users").select("user_id, share_data_with_ai").single();
   if (!profile) return NextResponse.json({ error: "Profile not found." }, { status: 400 });
 
-  const summary = profile.share_data_with_ai ? await buildSummary(supabase) : "";
+    const summary = profile.share_data_with_ai ? await buildSummary(supabase, localDate, tzOffset) : "";
 
   const { data: past } = await supabase
     .from("ai_interactions")

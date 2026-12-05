@@ -120,3 +120,17 @@ create policy "own exercises" on public.exercises for all to authenticated
 
 
 alter table public.users add column share_data_with_ai boolean not null default false;
+
+
+create table public.workout_plan (
+  plan_id bigint generated always as identity primary key,
+  user_id uuid not null references public.users(user_id) on delete cascade,
+  day_of_week int not null check (day_of_week between 1 and 7),
+  focus text not null,
+  exercises text[] not null default '{}',
+  unique (user_id, day_of_week)
+);
+
+alter table public.workout_plan enable row level security;
+create policy "own rows" on public.workout_plan for all to authenticated
+  using (user_id = public.current_user_id()) with check (user_id = public.current_user_id());
