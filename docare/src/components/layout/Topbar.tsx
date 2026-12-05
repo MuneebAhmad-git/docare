@@ -1,14 +1,16 @@
 import { Bell, Search } from "lucide-react";
+import MobileNav from "./MobileNav";
 
 export default function Topbar() {
   return (
-    <header className="flex items-center justify-end gap-4 px-4 pt-4 md:px-8 md:pt-6">
-      <div className="flex w-full max-w-sm items-center gap-2 rounded-xl bg-white/70 px-4 py-2.5">
-        <Search className="h-4 w-4 text-slate-500" />
+    <header className="flex items-center gap-3 px-4 pt-4 md:gap-4 md:px-8 md:pt-6">
+      <MobileNav />
+      <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-white/70 px-4 py-2.5 md:ml-auto md:max-w-sm">
+        <Search className="h-4 w-4 shrink-0 text-slate-500" />
         <input
           type="search"
           placeholder="Search..."
-          className="w-full bg-transparent text-sm outline-none placeholder:text-slate-500"
+          className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-slate-500"
         />
       </div>
       <button className="relative rounded-full p-2 hover:bg-white/70" aria-label="Notifications">
