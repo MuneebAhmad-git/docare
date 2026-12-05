@@ -23,7 +23,7 @@ export default function LoginPage() {
     const { error } = await createClient().auth.signInWithPassword({ email, password });
     setBusy(false);
     if (error) return setError("Incorrect email or password.");
-    router.push("/");
+    router.push("/dashboard");
     router.refresh();
   }
 

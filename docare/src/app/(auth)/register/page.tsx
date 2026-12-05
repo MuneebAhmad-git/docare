@@ -32,7 +32,7 @@ export default function RegisterPage() {
     setBusy(false);
     if (error) return setError(error.message);
     if (data.session) {
-      router.push("/");
+      router.push("/dashboard");
       router.refresh();
     } else {
       setInfo("Account created. Check your email to confirm it, then log in.");

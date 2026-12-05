@@ -1,7 +1,7 @@
 import { LayoutDashboard, ClipboardList, Dumbbell, Apple, Moon, Activity, Bot, Settings } from "lucide-react";
 
 export const navLinks = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/health-records", label: "Health Records", icon: ClipboardList },
   { href: "/workouts", label: "Workouts", icon: Dumbbell },
   { href: "/nutrition", label: "Nutrition", icon: Apple },
