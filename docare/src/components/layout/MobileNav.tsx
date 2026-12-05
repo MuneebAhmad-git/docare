@@ -19,7 +19,7 @@ export default function MobileNav() {
       {open && (
         <div className="fixed inset-0 z-50 flex">
           <div className="absolute inset-0 bg-black/30" onClick={() => setOpen(false)} />
-          <aside className="relative flex w-64 flex-col bg-rose-50 p-5 shadow-xl">
+          <aside className="relative flex w-64 flex-col bg-emerald-50 p-5 shadow-xl">
             <div className="mb-6 flex items-center justify-between px-2">
               <span className="flex items-center gap-2 text-xl font-bold text-violet-600">
                 <HeartPulse className="h-7 w-7 text-violet-500" /> DoCare

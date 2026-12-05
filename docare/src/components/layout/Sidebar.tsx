@@ -9,7 +9,7 @@ export default function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden w-64 shrink-0 flex-col border-r border-rose-100 bg-white/50 p-5 md:flex">
+    <aside className="hidden w-64 shrink-0 flex-col border-r border-emerald-100 bg-white/50 p-5 md:flex">
       <div className="mb-8 flex items-center gap-2 px-2">
         <HeartPulse className="h-8 w-8 text-violet-500" />
         <span className="text-2xl font-bold text-violet-600">DoCare</span>
