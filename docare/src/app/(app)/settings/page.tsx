@@ -11,6 +11,7 @@ export default function SettingsPage() {
   const [fullName, setFullName] = useState("");
   const [dob, setDob] = useState("");
   const [email, setEmail] = useState("");
+  const [share, setShare] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -18,12 +19,16 @@ export default function SettingsPage() {
 
   useEffect(() => {
     async function load() {
-      const { data, error } = await supabase.from("users").select("full_name, date_of_birth, email").single();
+      const { data, error } = await supabase
+        .from("users")
+        .select("full_name, date_of_birth, email, share_data_with_ai")
+        .single();
       if (error || !data) setError("Could not load your profile.");
       else {
         setFullName(data.full_name);
         setDob(data.date_of_birth ?? "");
         setEmail(data.email);
+        setShare(data.share_data_with_ai);
       }
       setLoading(false);
     }
@@ -44,7 +49,7 @@ export default function SettingsPage() {
     }
     const { error } = await supabase
       .from("users")
-      .update({ full_name: fullName.trim(), date_of_birth: dob || null })
+      .update({ full_name: fullName.trim(), date_of_birth: dob || null, share_data_with_ai: share })
       .eq("user_id", profile.user_id);
     setBusy(false);
     if (error) return setError("Could not save changes.");
@@ -72,6 +77,13 @@ export default function SettingsPage() {
             <label className="block text-xs text-slate-500">
               Email
               <input value={email} disabled className={`${input} bg-slate-100 text-slate-500`} />
+            </label>
+            <label className="flex items-start gap-3 rounded-lg bg-violet-50 p-3 text-sm text-slate-700">
+              <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} className="mt-1" />
+              <span>
+                Let the AI assistant use a summary of my last 7 days (steps, sleep, water, workouts, meals).
+                Health records are never shared. Off by default.
+              </span>
             </label>
           </>
         )}
