@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { tools, parseAction, labelOf, type Action } from "@/lib/ai-actions";
+import { checkQuota } from "@/lib/quota";
 
 const SYSTEM_PROMPT = `You are DoCare's wellness assistant. Give general, educational information about exercise, sleep, hydration, nutrition and healthy habits.
 Rules:
@@ -132,6 +133,8 @@ async function handle(request: Request) {
 
   const apiKey = process.env.AI_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "AI is not configured." }, { status: 500 });
+  const limited = await checkQuota(supabase, "chat", 50, 8);
+  if (limited) return NextResponse.json({ error: limited.message }, { status: limited.status });
 
   const { data: profile } = await supabase.from("users").select("user_id, share_data_with_ai").single();
   if (!profile) return NextResponse.json({ error: "Profile not found." }, { status: 400 });
