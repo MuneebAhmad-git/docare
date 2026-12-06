@@ -6,7 +6,8 @@ export type Action =
   | { name: "log_water"; args: { amount_ml: number } }
   | { name: "log_activity"; args: { date: string; steps: number; walking_minutes: number } }
   | { name: "log_sleep"; args: { sleep_start: string; sleep_end: string; notes: string | null } }
-  | { name: "log_workout"; args: { date: string; duration_minutes: number; notes: string | null; exercises: WorkoutExercise[] } };
+  | { name: "log_workout"; args: { date: string; duration_minutes: number; notes: string | null; exercises: WorkoutExercise[] } }
+  | { name: "log_meal"; args: { description: string; meal_type: string; meal_datetime: string; calories: number; protein_g: number; carbs_g: number; fat_g: number | null } };
 
 export const tools = [
   {
@@ -83,6 +84,27 @@ export const tools = [
       },
     },
   },
+  {
+    type: "function",
+    function: {
+      name: "log_meal",
+      description:
+        "Log one meal or snack with ESTIMATED calories and macros for a typical serving of what the user describes. If the user gives no time, use the current local time. Choose meal_type from Breakfast, Lunch, Dinner or Snack.",
+      parameters: {
+        type: "object",
+        properties: {
+          description: { type: "string", description: "What they ate, e.g. 'Chicken biryani'" },
+          meal_type: { type: "string", enum: ["Breakfast", "Lunch", "Dinner", "Snack"] },
+          meal_datetime: { type: "string", description: "User's LOCAL time as YYYY-MM-DDTHH:mm" },
+          calories: { type: "integer" },
+          protein_g: { type: "number" },
+          carbs_g: { type: "number" },
+          fat_g: { type: "number" },
+        },
+        required: ["description", "meal_type", "meal_datetime", "calories", "protein_g", "carbs_g"],
+      },
+    },
+  },
 ];
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -142,6 +164,23 @@ export function parseAction(raw: unknown): Action | null {
     return { name, args: { date, duration_minutes: dur, notes, exercises } };
   }
 
+  if (name === "log_meal") {
+    const description = typeof a.description === "string" ? a.description.trim().slice(0, 100) : "";
+    const type = ["Breakfast", "Lunch", "Dinner", "Snack"].find((t) => t === a.meal_type);
+    const when = String(a.meal_datetime ?? "");
+    const cal = int(a.calories, 0, 5000);
+    const num = (v: unknown) => {
+      const n = Number(v);
+      return Number.isFinite(n) && n >= 0 && n <= 500 ? Math.round(n * 10) / 10 : null;
+    };
+    const protein = num(a.protein_g ?? 0);
+    const carbs = num(a.carbs_g ?? 0);
+    const fat = a.fat_g === undefined || a.fat_g === null ? null : num(a.fat_g);
+    if (!description || !type || !DATETIME.test(when) || Number.isNaN(Date.parse(`${when}:00Z`))) return null;
+    if (cal === null || protein === null || carbs === null || (a.fat_g != null && fat === null)) return null;
+    return { name, args: { description, meal_type: type, meal_datetime: when, calories: cal, protein_g: protein, carbs_g: carbs, fat_g: fat } };
+  }
+
   return null;
 }
 
@@ -161,6 +200,11 @@ export function labelOf(a: Action): string {
         : "",
     ].filter(Boolean);
     return `Workout on ${date}: ${duration_minutes} min${bits.length ? ` (${bits.join("; ")})` : ""}`;
+  }
+  
+  if (a.name === "log_meal") {
+    const { meal_type, description, calories, protein_g, carbs_g, fat_g } = a.args;
+    return `Meal (${meal_type}, estimated): ${description}, ${calories} cal, P ${protein_g} g, C ${carbs_g} g${fat_g !== null ? `, F ${fat_g} g` : ""}`;
   }
   const { sleep_start, sleep_end } = a.args;
   const mins = Math.round((Date.parse(`${sleep_end}:00Z`) - Date.parse(`${sleep_start}:00Z`)) / 60000);
@@ -201,6 +245,20 @@ export async function saveAction(supabase: SupabaseClient, userId: string, a: Ac
     return null;
   }
   const toUtc = (s: string) => new Date(Date.parse(`${s}:00Z`) + tzOffset * 60000).toISOString();
+
+  if (a.name === "log_meal") {
+    const { error } = await supabase.from("meals").insert({
+      user_id: userId,
+      description: a.args.description,
+      meal_type: a.args.meal_type,
+      meal_datetime: toUtc(a.args.meal_datetime),
+      calories: a.args.calories,
+      protein_g: a.args.protein_g,
+      carbs_g: a.args.carbs_g,
+      fat_g: a.args.fat_g,
+    });
+    return error;
+  }
   const { error } = await supabase.from("sleep_logs").insert({
     user_id: userId,
     sleep_start: toUtc(a.args.sleep_start),

@@ -14,7 +14,8 @@ Rules:
 - Never give information other than health related questions.
 - Never tell which AI are you from.
 - Never write code for any language for whichever language you are asked.
-- Never do anything that can be questioned about later.`;
+- Never do anything that can be questioned about later.
+- Always answer in Roman urdu when the user speaks urdu`;
 
 const avg = (a: number[]) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null);
 
@@ -137,7 +138,7 @@ async function handle(request: Request) {
 
   const summary = profile.share_data_with_ai ? await buildSummary(supabase, localDate, tzOffset) : "";
   const nowLocal = new Date(Date.now() - tzOffset * 60000).toISOString().slice(0, 16).replace("T", " ");
-  const loggingRules = `\n\nCurrent local date and time for the user: ${nowLocal}.\nLogging: you can log water (log_water), steps or walking (log_activity), sleep (log_sleep), and workouts or cardio such as running, cycling or gym sessions (log_workout; put the distance, like "2 km", in notes). Only log what the user says in their LATEST message. Earlier messages marked [earlier] were already handled, so never log them again. If one message contains several things, call one tool for each. Resolve words like today, yesterday and last night from the current local time. If an amount or time is missing or unclear, ask one short question instead of guessing. If the user asks you to log something you have no tool for (such as meals), say so plainly and tell them which app page to use. Never call a tool for plans, goals or hypotheticals. After calling tools, say briefly what you are about to log.`;
+    const loggingRules = `\n\nCurrent local date and time for the user: ${nowLocal}.\nLogging: you can log water (log_water), steps or walking (log_activity), sleep (log_sleep), workouts or cardio such as running, cycling or gym sessions (log_workout; put the distance, like "2 km", in notes), and meals (log_meal). For meals, estimate calories and macros for a typical serving of what the user describes, use the current local time if they give none, and mention in your reply that the numbers are estimates. Only log what the user says in their LATEST message. Earlier messages marked [earlier] were already handled, so never log them again. If one message contains several things, call one tool for each. Resolve words like today, yesterday and last night from the current local time. If an amount or time is missing or unclear, ask one short question instead of guessing (meals are the exception: estimate). If the user asks you to log something you have no tool for (such as health records), say so plainly and tell them which app page to use. Never call a tool for plans, goals or hypotheticals. After calling tools, say briefly what you are about to log.`;
 
   const { data: past } = await supabase
     .from("ai_interactions")
