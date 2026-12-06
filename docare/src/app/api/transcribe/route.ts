@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { checkQuota } from "@/lib/quota";
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
@@ -11,6 +12,8 @@ export async function POST(request: Request) {
 
     const apiKey = process.env.AI_API_KEY;
     if (!apiKey) return NextResponse.json({ error: "AI is not configured." }, { status: 500 });
+    const limited = await checkQuota(supabase, "voice", 30, 6);
+    if (limited) return NextResponse.json({ error: limited.message }, { status: limited.status });
 
     const form = await request.formData().catch(() => null);
     const file = form?.get("audio");
