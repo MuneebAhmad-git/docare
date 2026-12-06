@@ -1,7 +1,7 @@
 "use client";
 import ChatMarkdown from "@/components/ChatMarkdown";
 import { useEffect, useRef, useState } from "react";
-import { Bot, Send } from "lucide-react";
+import { Bot, Mic, Send, Square } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type Interaction = { interaction_id: number; user_message: string; assistant_response: string };
@@ -16,6 +16,9 @@ export default function AIAssistantPage() {
   const [error, setError] = useState("");
   const [proposal, setProposal] = useState<{ action: unknown; label: string }[] | null>(null);
   const [notice, setNotice] = useState("");
+  const [recording, setRecording] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const recRef = useRef<MediaRecorder | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -81,8 +84,59 @@ export default function AIAssistantPage() {
     setNotice(`Saved: ${data.saved.join("; ")}`);
     setProposal(null);
   }
+
+  async function toggleMic() {
+    if (recording) {
+      recRef.current?.stop();
+      return;
+    }
+    setError("");
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      return setError("Voice input isn't supported in this browser.");
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((m) => MediaRecorder.isTypeSupported(m));
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      const chunks: Blob[] = [];
+      let timer: ReturnType<typeof setTimeout>;
+
+      rec.ondataavailable = (e) => {
+        if (e.data.size) chunks.push(e.data);
+      };
+      rec.onstop = async () => {
+        clearTimeout(timer);
+        stream.getTracks().forEach((t) => t.stop());
+        setRecording(false);
+        const type = rec.mimeType || "audio/webm";
+        const blob = new Blob(chunks, { type });
+        if (blob.size < 1000) return;
+        setTranscribing(true);
+        const form = new FormData();
+        form.append("audio", blob, type.includes("mp4") ? "voice.mp4" : "voice.webm");
+        try {
+          const res = await fetch("/api/transcribe", { method: "POST", body: form });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || "Could not transcribe.");
+          if (data.text) setText((t) => (t ? `${t} ${data.text}` : data.text).slice(0, 1000));
+        } catch (err) {
+          setError(err instanceof Error ? err.message : "Could not transcribe.");
+        } finally {
+          setTranscribing(false);
+        }
+      };
+
+      rec.start();
+      recRef.current = rec;
+      timer = setTimeout(() => rec.state === "recording" && rec.stop(), 60000); // 60 s max
+      setRecording(true);
+    } catch {
+      setError("Microphone access was blocked. Allow it in your browser's site settings.");
+    }
+  }
+
   const bubbleUser = "ml-auto max-w-[80%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-violet-500 px-4 py-2 text-sm text-white";
-    const bubbleBot = "max-w-[80%] rounded-2xl rounded-bl-sm bg-white px-4 py-2 text-sm shadow-sm";
+  const bubbleBot = "max-w-[80%] rounded-2xl rounded-bl-sm bg-white px-4 py-2 text-sm shadow-sm";
 
   return (
     <div className="mx-auto flex h-[calc(100vh-9rem)] max-w-3xl flex-col gap-4">
@@ -110,6 +164,10 @@ export default function AIAssistantPage() {
         {busy && <div className={`${bubbleBot} text-slate-400`}>Thinking...</div>}
         <div ref={endRef} />
       </div>
+
+      {recording && <p className="text-sm text-red-500">Listening... tap the red button to stop.</p>}
+      {transcribing && <p className="text-sm text-slate-500">Transcribing...</p>}
+
       {proposal && (
         <div className="rounded-xl bg-emerald-50 p-4 text-sm">
           <p className="mb-2 font-semibold">Save these entries?</p>
@@ -139,6 +197,19 @@ export default function AIAssistantPage() {
           placeholder="Type your question..."
           className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm"
         />
+
+        <button
+          type="button"
+          onClick={toggleMic}
+          disabled={busy || transcribing}
+          className={`flex h-12 w-12 items-center justify-center rounded-xl disabled:opacity-40 ${
+            recording ? "animate-pulse bg-red-500 text-white" : "border border-violet-300 text-violet-600 hover:bg-violet-50"
+          }`}
+          aria-label={recording ? "Stop recording" : "Start voice input"}
+        >
+          {recording ? <Square className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+        </button>
+        
         <button
           type="submit"
           disabled={busy || !text.trim()}
