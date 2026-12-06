@@ -15,6 +15,9 @@ erDiagram
   users ||--o{ activity_log : logs
   users ||--o{ ai_interactions : has
   workouts ||--o{ exercises : contains
+  users ||--o{ workout_plan : plans
+  users ||--o{ api_usage : uses
+  users ||--o{ feedback : sends
 
   users {
     uuid user_id PK
@@ -86,6 +89,27 @@ erDiagram
     text assistant_response
     timestamptz created_at
   }
+    workout_plan {
+    bigint plan_id PK
+    uuid user_id FK
+    int day_of_week
+    text focus
+    text_array exercises
+  }
+  api_usage {
+    bigint id PK
+    uuid user_id FK
+    text kind
+    timestamptz created_at
+  }
+  feedback {
+    bigint feedback_id PK
+    uuid user_id FK
+    text kind
+    text message
+    text page
+    timestamptz created_at
+  }
 ```
 
 ## Security
@@ -94,6 +118,10 @@ erDiagram
 - Users can only read and write their own rows. `exercises` is checked through its parent workout.
 - A trigger creates the `users` row automatically when someone signs up.
 - `share_data_with_ai` defaults to false. When true, the AI assistant receives a 7-day summary. `health_records` is never sent to the AI.
+- `workout_plan` holds one row per user per weekday (1 = Monday). The AI assistant reads it only when sharing is on.
+- `api_usage` is written only by the `use_quota` database function, which rate-limits AI chat, voice and feedback. Users can read their own rows but cannot change them.
+- `feedback` is insert-and-read-own; it is reviewed by the owner in the Supabase dashboard.
+- Deleting a user removes all of their rows (every table cascades from `users`).
 
 ## Notes
 

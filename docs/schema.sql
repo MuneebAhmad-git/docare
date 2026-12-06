@@ -119,9 +119,13 @@ create policy "own exercises" on public.exercises for all to authenticated
   with check (exists (select 1 from public.workouts w where w.workout_id = exercises.workout_id and w.user_id = public.current_user_id()));
 
 
+
+-- ---------- Added after the first schema ----------
+
+-- AI data sharing setting (off by default)
 alter table public.users add column share_data_with_ai boolean not null default false;
 
-
+-- Weekly workout plan
 create table public.workout_plan (
   plan_id bigint generated always as identity primary key,
   user_id uuid not null references public.users(user_id) on delete cascade,
@@ -130,7 +134,50 @@ create table public.workout_plan (
   exercises text[] not null default '{}',
   unique (user_id, day_of_week)
 );
-
 alter table public.workout_plan enable row level security;
 create policy "own rows" on public.workout_plan for all to authenticated
   using (user_id = public.current_user_id()) with check (user_id = public.current_user_id());
+
+-- Per-user usage counting for rate limits
+create table public.api_usage (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.users(user_id) on delete cascade,
+  kind text not null,
+  created_at timestamptz not null default now()
+);
+create index on public.api_usage (user_id, kind, created_at desc);
+alter table public.api_usage enable row level security;
+create policy "read own usage" on public.api_usage for select to authenticated
+  using (user_id = public.current_user_id());
+
+create function public.use_quota(p_kind text, p_daily int, p_per_minute int) returns text
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := public.current_user_id(); day_count int; min_count int;
+begin
+  if uid is null then return 'unauthorized'; end if;
+  select count(*) into day_count from api_usage
+    where user_id = uid and kind = p_kind and created_at > now() - interval '24 hours';
+  if day_count >= p_daily then return 'daily'; end if;
+  select count(*) into min_count from api_usage
+    where user_id = uid and kind = p_kind and created_at > now() - interval '1 minute';
+  if min_count >= p_per_minute then return 'minute'; end if;
+  insert into api_usage (user_id, kind) values (uid, p_kind);
+  return 'ok';
+end $$;
+revoke all on function public.use_quota(text, int, int) from public, anon;
+grant execute on function public.use_quota(text, int, int) to authenticated;
+
+-- User feedback (problems and suggestions)
+create table public.feedback (
+  feedback_id bigint generated always as identity primary key,
+  user_id uuid not null references public.users(user_id) on delete cascade,
+  kind text not null check (kind in ('problem', 'suggestion')),
+  message text not null check (char_length(message) between 10 and 1000),
+  page text,
+  created_at timestamptz not null default now()
+);
+alter table public.feedback enable row level security;
+create policy "insert own feedback" on public.feedback for insert to authenticated
+  with check (user_id = public.current_user_id());
+create policy "read own feedback" on public.feedback for select to authenticated
+  using (user_id = public.current_user_id());

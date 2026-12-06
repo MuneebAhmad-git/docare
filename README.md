@@ -1,91 +1,71 @@
 # DoCare – Project Overview
 
-## About the Project
+## About
 
-DoCare is a personal health management platform that aims to make it easier for people to keep track of their everyday health and wellness.
+DoCare is a personal health management web app. Users track workouts, sleep, nutrition, water, activity and health records, plan their training week, and chat or talk to an AI wellness assistant that can log entries for them (after confirmation).
 
-Instead of having health information scattered across different apps or notebooks, DoCare brings important things like workouts, sleep, water intake, nutrition and health records together in one place.
+> DoCare gives general wellness information only. It is not medical advice, diagnosis or treatment.
 
-The idea is to create something simple, useful and comfortable to use in everyday life.
+## Features
 
-## What We Want to Build
+- Dashboard with daily goal ring, weekly chart and quick water logging
+- Workouts with a grouped exercise dropdown, and a weekly workout plan
+- Sleep, nutrition, activity and health record tracking
+- AI assistant: chat or voice, optional use of a 7-day data summary, and logging of water, activity, sleep, workouts and meals (every entry needs the user's confirmation)
+- Search, daily reminders, light and dark themes, mobile navigation
+- Account tools: report a problem or suggestion, delete account and all data
 
-The application will include the following modules:
+## Tech stack
 
-1. Authentication – Secure user registration and login.
-2. Workouts – Keep track of exercise and physical activity.
-3. Sleep – Record sleep duration and sleep patterns.
-4. Water – Monitor daily water intake.
-5. Nutrition – Track meals and nutritional information.
-6. Health Records – Store and manage personal health information.
-7. Dashboard – Display an overview of the user's health activities.
-8. AI Assistant – Provide an AI-powered interface for general health and wellness assistance.
+Next.js (App Router), React, TypeScript, Tailwind CSS, Supabase (Auth + PostgreSQL with Row Level Security), Groq API (chat and Whisper transcription), Cloudflare Turnstile, Vercel.
 
-## Technologies
+## Getting started
 
-We will use the following technologies to develop DoCare:
+The repository uses the SHA-256 Git object format, so use a recent version of Git. The app lives in the `docare/` folder.
 
-- Next.js – Main application framework.
-- TypeScript – For more reliable and maintainable code.
-- Tailwind CSS – For styling and responsive layouts.
-- shadcn/ui – For reusable interface components.
-- Supabase – For database management and authentication.
-- ESLint – For maintaining code quality.
-- Vercel – For hosting and deployment.
+```bash
+cd docare
+npm install
+cp .env.example .env.local   # on Windows PowerShell: Copy-Item .env.example .env.local
+```
 
-## Design Approach
+1. Create a Supabase project and run `docs/schema.sql` in the SQL Editor.
+2. Fill in `.env.local` (see `.env.example`). Never commit it.
+3. Start the app:
 
-The interface should feel clean, modern and easy to navigate.
+```bash
+npm run dev
+```
 
-The main layout will include a sidebar, a top navigation bar and a dashboard containing useful health summaries.
+Open http://localhost:3000.
 
-Both light and dark themes will be supported, and the application should work properly on desktop, tablet and mobile devices.
+## Environment variables
 
-## Database and Security
+| Name | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key (public) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Secret key, server only, used to delete accounts |
+| `AI_API_KEY` | Groq API key, server only |
+| `AI_MODEL` | Optional chat model override |
 
-Supabase will be used to store application data and manage user authentication.
+## Security and privacy
 
-Personal health information must remain private. Row Level Security (RLS) policies will be implemented so users can only access information they are authorized to view.
-
-## Development Plan
-
-Development will be divided into smaller modules so that each part can be built, tested and reviewed separately.
-
-We will use GitHub branches and pull requests to manage contributions and review changes before merging them into the main project.
+- Row Level Security: every user can only read and write their own rows.
+- Secrets stay on the server; only `NEXT_PUBLIC_` values reach the browser.
+- AI data sharing is off by default; health records are never sent to the AI.
+- Per-user rate limits on AI chat, voice and feedback; Turnstile CAPTCHA on login and sign-up.
+- AI entries are validated on the server and saved only after the user confirms.
+- Users can delete their account and all data from Settings.
 
 ## Deployment
 
-The application will be connected to Vercel for deployment.
+Deployed on Vercel with the Vercel CLI (`npx vercel --prod` from the `docare/` folder), because Vercel cannot clone SHA-256 repositories. Environment variables are set in the Vercel project settings.
 
-Preview deployments will help us check changes before they become part of the live application.
+## Documentation
 
-## Our Goal
-
-Our goal is to build a reliable and user-friendly platform that helps people understand and manage their everyday health information more conveniently.
-
-## 9. Commit Message Guidelines
-
-To keep the project history organized and easy to understand, all team members should follow a consistent commit message format.
-
-Format:
-
-type: short description of changes
-
-Commit types:
-
-- feat: New features
-- fix: Bug fixes
-- docs: Documentation changes
-- style: Styling and formatting changes
-- refactor: Code improvements
-- test: Test-related changes
-- chore: Maintenance and configuration changes
-
-Commit messages should be short, meaningful and written in lowercase descriptions.
-
-Examples:
-
-- feat: create dashboard layout
-- fix: correct login validation
-- docs: update project overview
-- chore: update dependencies
+- `docs/ERD.md`: original preliminary database design
+- `docs/DATABASE_SCHEMA.md`: implemented schema and security notes
+- `docs/schema.sql`: SQL to recreate the database
+- `docs/FRONTEND_DESIGN.md`: initial frontend design
