@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import SignOutButton from "@/components/layout/SignOutButton";
+import DeleteAccount from "@/components/settings/DeleteAccount";
 import { createClient } from "@/lib/supabase/client";
 
 const supabase = createClient();
@@ -98,6 +99,7 @@ export default function SettingsPage() {
         <h2 className="mb-4 text-lg font-bold">Account</h2>
         <SignOutButton />
       </section>
+      <DeleteAccount />
     </div>
   );
 }
