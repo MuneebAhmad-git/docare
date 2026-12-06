@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 export async function checkQuota(
   supabase: SupabaseClient,
-  kind: "chat" | "voice",
+  kind: "chat" | "voice" | "feedback",
   daily: number,
   perMinute: number
 ): Promise<{ status: number; message: string } | null> {
