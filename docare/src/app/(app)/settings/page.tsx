@@ -5,6 +5,7 @@ import SignOutButton from "@/components/layout/SignOutButton";
 import DeleteAccount from "@/components/settings/DeleteAccount";
 import FeedbackForm from "@/components/settings/FeedbackForm";
 import { createClient } from "@/lib/supabase/client";
+import AppearanceSettings from "@/components/settings/AppearanceSettings";
 
 const supabase = createClient();
 const input = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm";
@@ -100,6 +101,7 @@ export default function SettingsPage() {
         <h2 className="mb-4 text-lg font-bold">Account</h2>
         <SignOutButton />
       </section>
+      <AppearanceSettings />
       <FeedbackForm />
       <DeleteAccount />
     </div>

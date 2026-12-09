@@ -26,8 +26,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-          __html:
-            "try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}",
+        __html:
+          "try{var d=document.documentElement;if(localStorage.getItem('theme')==='dark')d.classList.add('dark');var t=JSON.parse(localStorage.getItem('docare-theme')||'null');if(t){['accent','bg','vibe'].forEach(function(k){if(typeof t[k]==='string'&&/^[a-z]{2,10}$/.test(t[k]))d.dataset[k]=t[k]})}}catch(e){}",
           }}
         />
       </head>
