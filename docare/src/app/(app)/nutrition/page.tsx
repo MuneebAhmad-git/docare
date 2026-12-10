@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { ListChecks, Trash2 } from "lucide-react";
+import MealPlanModal from "@/components/nutrition/MealPlanModal";
 import { createClient } from "@/lib/supabase/client";
 
 type Meal = {
@@ -27,6 +28,7 @@ export default function NutritionPage() {
   const [f, setF] = useState(empty);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [planOpen, setPlanOpen] = useState(false);
 
   const set = (k: keyof typeof f, v: string) => setF({ ...f, [k]: v });
 
@@ -90,7 +92,13 @@ export default function NutritionPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Nutrition</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-bold">Nutrition</h1>
+        <button onClick={() => setPlanOpen(true)} className="flex items-center gap-2 rounded-full bg-violet-500 px-5 py-2 text-sm font-medium text-white hover:bg-violet-600">
+          <ListChecks className="h-4 w-4" /> My meal plan
+        </button>
+      </div>
+      {planOpen && <MealPlanModal onClose={() => setPlanOpen(false)} onChanged={load} />}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {totals.map((t) => (

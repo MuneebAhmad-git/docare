@@ -68,3 +68,83 @@ body {
 .dark .app-bg {
   background: linear-gradient(135deg, #0a1a13, #0f2a1f, #0b1f17);
 }
+
+/* ---- Accent colours (recolour everything that is violet) ---- */
+html[data-accent="blue"]{--color-violet-50:#eff6ff;--color-violet-100:#dbeafe;--color-violet-200:#bfdbfe;--color-violet-300:#93c5fd;--color-violet-400:#60a5fa;--color-violet-500:#3b82f6;--color-violet-600:#2563eb;--color-violet-700:#1d4ed8;--color-violet-800:#1e40af;--color-violet-900:#1e3a8a;}
+html.dark[data-accent="blue"]{--color-violet-50:#0e1d2a;--color-violet-100:#10243c;--color-violet-200:#132d56;--color-violet-600:#60a5fa;--color-violet-900:#dbeafe}
+html[data-accent="indigo"]{--color-violet-50:#eef2ff;--color-violet-100:#e0e7ff;--color-violet-200:#c7d2fe;--color-violet-300:#a5b4fc;--color-violet-400:#818cf8;--color-violet-500:#6366f1;--color-violet-600:#4f46e5;--color-violet-700:#4338ca;--color-violet-800:#3730a3;--color-violet-900:#312e81;}
+html.dark[data-accent="indigo"]{--color-violet-50:#131a2a;--color-violet-100:#191e3b;--color-violet-200:#212454;--color-violet-600:#818cf8;--color-violet-900:#e0e7ff}
+html[data-accent="teal"]{--color-violet-50:#f0fdfa;--color-violet-100:#ccfbf1;--color-violet-200:#99f6e4;--color-violet-300:#5eead4;--color-violet-400:#2dd4bf;--color-violet-500:#14b8a6;--color-violet-600:#0d9488;--color-violet-700:#0f766e;--color-violet-800:#115e59;--color-violet-900:#134e4a;}
+html.dark[data-accent="teal"]{--color-violet-50:#0b231e;--color-violet-100:#0b2e28;--color-violet-200:#0c3d36;--color-violet-600:#2dd4bf;--color-violet-900:#ccfbf1}
+html[data-accent="rose"]{--color-violet-50:#fff1f2;--color-violet-100:#ffe4e6;--color-violet-200:#fecdd3;--color-violet-300:#fda4af;--color-violet-400:#fb7185;--color-violet-500:#f43f5e;--color-violet-600:#e11d48;--color-violet-700:#be123c;--color-violet-800:#9f1239;--color-violet-900:#881337;}
+html.dark[data-accent="rose"]{--color-violet-50:#251517;--color-violet-100:#36161b;--color-violet-200:#4f1722;--color-violet-600:#fb7185;--color-violet-900:#ffe4e6}
+html[data-accent="orange"]{--color-violet-50:#fff7ed;--color-violet-100:#ffedd5;--color-violet-200:#fed7aa;--color-violet-300:#fdba74;--color-violet-400:#fb923c;--color-violet-500:#f97316;--color-violet-600:#ea580c;--color-violet-700:#c2410c;--color-violet-800:#9a3412;--color-violet-900:#7c2d12;}
+html.dark[data-accent="orange"]{--color-violet-50:#261c10;--color-violet-100:#38220f;--color-violet-200:#522a0f;--color-violet-600:#fb923c;--color-violet-900:#ffedd5}
+html[data-accent="pink"]{--color-violet-50:#fdf2f8;--color-violet-100:#fce7f3;--color-violet-200:#fbcfe8;--color-violet-300:#f9a8d4;--color-violet-400:#f472b6;--color-violet-500:#ec4899;--color-violet-600:#db2777;--color-violet-700:#be185d;--color-violet-800:#9d174d;--color-violet-900:#831843;}
+html.dark[data-accent="pink"]{--color-violet-50:#24161c;--color-violet-100:#351825;--color-violet-200:#4e1a31;--color-violet-600:#f472b6;--color-violet-900:#fce7f3}
+
+/* ---- Backgrounds (mint is the default) ---- */
+html[data-bg="sky"] .app-bg{background:linear-gradient(135deg,#e6f1fb,#eef6fc,#d5e6f5)}
+html.dark[data-bg="sky"] .app-bg{background:linear-gradient(135deg,#08121f,#0e1f38,#0a1829)}
+html[data-bg="cream"] .app-bg{background:linear-gradient(135deg,#fbf5e9,#fdf9f0,#f1e8d3)}
+html.dark[data-bg="cream"] .app-bg{background:linear-gradient(135deg,#14110c,#221d15,#1a1611)}
+html[data-bg="lavender"] .app-bg{background:linear-gradient(135deg,#f0ecfb,#f6f3fd,#e2dcf5)}
+html.dark[data-bg="lavender"] .app-bg{background:linear-gradient(135deg,#100a1d,#1f1535,#170f29)}
+html[data-bg="peach"] .app-bg{background:linear-gradient(135deg,#fdeee6,#fff5ef,#f8dccd)}
+html.dark[data-bg="peach"] .app-bg{background:linear-gradient(135deg,#1a0d0b,#2f1914,#241310)}
+
+/* ---- Vivid card style: brighter colours (light mode) ---- */
+html:not(.dark)[data-vibe="vivid"]{--color-emerald-50:#a7f3d0;--color-emerald-100:#6ee7b7;--color-sky-50:#bae6fd;--color-sky-100:#7dd3fc;--color-orange-50:#fed7aa;--color-orange-100:#fdba74;--color-rose-50:#fecdd3;--color-rose-100:#fda4af}
+html:not(.dark)[data-vibe="vivid"]:not([data-accent]),html:not(.dark)[data-vibe="vivid"][data-accent="violet"]{--color-violet-50:#ddd6fe;--color-violet-100:#c4b5fd}
+html:not(.dark)[data-vibe="vivid"][data-accent="blue"]{--color-violet-50:#bfdbfe;--color-violet-100:#93c5fd}
+html:not(.dark)[data-vibe="vivid"][data-accent="indigo"]{--color-violet-50:#c7d2fe;--color-violet-100:#a5b4fc}
+html:not(.dark)[data-vibe="vivid"][data-accent="teal"]{--color-violet-50:#99f6e4;--color-violet-100:#5eead4}
+html:not(.dark)[data-vibe="vivid"][data-accent="rose"]{--color-violet-50:#fecdd3;--color-violet-100:#fda4af}
+html:not(.dark)[data-vibe="vivid"][data-accent="orange"]{--color-violet-50:#fed7aa;--color-violet-100:#fdba74}
+html:not(.dark)[data-vibe="vivid"][data-accent="pink"]{--color-violet-50:#fbcfe8;--color-violet-100:#f9a8d4}
+
+/* ---- Vivid card style: motion ---- */
+@keyframes dc-drift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes dc-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+html[data-vibe="vivid"] .app-bg{background-size:220% 220% !important;animation:dc-drift 18s ease-in-out infinite !important}
+html[data-vibe="vivid"] main>*{animation:dc-rise .5s ease both}
+html[data-vibe="vivid"] .bg-gradient-to-br{transition:transform .25s ease,box-shadow .25s ease}
+html[data-vibe="vivid"] .bg-gradient-to-br:hover{transform:translateY(-4px);box-shadow:0 14px 30px -12px rgba(0,0,0,.28)}
+@media (prefers-reduced-motion:reduce){html[data-vibe="vivid"] .app-bg,html[data-vibe="vivid"] main>*{animation:none !important}}
+
+
+/* ---- Punchier dark-mode cards (green, blue, orange, rose) ---- */
+.dark{--color-emerald-50:#0b3d2c;--color-emerald-100:#0f6b47;--color-emerald-200:#138a5c;--color-sky-50:#0c2f4f;--color-sky-100:#0f4f86;--color-sky-200:#1470b8;--color-orange-50:#4a2508;--color-orange-100:#8a4310;--color-orange-200:#b4570f;--color-rose-50:#4a0f24;--color-rose-100:#86163f;--color-rose-200:#a81d4e}
+
+/* ---- New accents ---- */
+html[data-accent="emerald"]{--color-violet-50:#ecfdf5;--color-violet-100:#d1fae5;--color-violet-200:#a7f3d0;--color-violet-300:#6ee7b7;--color-violet-400:#34d399;--color-violet-500:#10b981;--color-violet-600:#059669;--color-violet-700:#047857;--color-violet-800:#065f46;--color-violet-900:#064e3b;}
+html[data-accent="cyan"]{--color-violet-50:#ecfeff;--color-violet-100:#cffafe;--color-violet-200:#a5f3fc;--color-violet-300:#67e8f9;--color-violet-400:#22d3ee;--color-violet-500:#06b6d4;--color-violet-600:#0891b2;--color-violet-700:#0e7490;--color-violet-800:#155e75;--color-violet-900:#164e63;}
+html[data-accent="amber"]{--color-violet-50:#fffbeb;--color-violet-100:#fef3c7;--color-violet-200:#fde68a;--color-violet-300:#fcd34d;--color-violet-400:#fbbf24;--color-violet-500:#f59e0b;--color-violet-600:#d97706;--color-violet-700:#b45309;--color-violet-800:#92400e;--color-violet-900:#78350f;}
+html[data-accent="fuchsia"]{--color-violet-50:#fdf4ff;--color-violet-100:#fae8ff;--color-violet-200:#f5d0fe;--color-violet-300:#f0abfc;--color-violet-400:#e879f9;--color-violet-500:#d946ef;--color-violet-600:#c026d3;--color-violet-700:#a21caf;--color-violet-800:#86198f;--color-violet-900:#701a75;}
+
+/* ---- Punchier dark-mode accent tints ---- */
+html.dark:not([data-accent]),html.dark[data-accent="violet"]{--color-violet-50:#312a55;--color-violet-100:#453478;--color-violet-200:#5a419f;--color-violet-600:#a78bfa;--color-violet-900:#ede9fe}
+html.dark[data-accent="indigo"]{--color-violet-50:#252d54;--color-violet-100:#333975;--color-violet-200:#42479c;--color-violet-600:#818cf8;--color-violet-900:#e0e7ff}
+html.dark[data-accent="blue"]{--color-violet-50:#193555;--color-violet-100:#214678;--color-violet-200:#29589f;--color-violet-600:#60a5fa;--color-violet-900:#dbeafe}
+html.dark[data-accent="teal"]{--color-violet-50:#0e453d;--color-violet-100:#0f5e54;--color-violet-200:#117a6d;--color-violet-600:#2dd4bf;--color-violet-900:#ccfbf1}
+html.dark[data-accent="rose"]{--color-violet-50:#512127;--color-violet-100:#742733;--color-violet-200:#9b2f40;--color-violet-600:#fb7185;--color-violet-900:#ffe4e6}
+html.dark[data-accent="orange"]{--color-violet-50:#523012;--color-violet-100:#763f13;--color-violet-200:#9f4f14;--color-violet-600:#fb923c;--color-violet-900:#ffedd5}
+html.dark[data-accent="pink"]{--color-violet-50:#4e2439;--color-violet-100:#702b4e;--color-violet-200:#963465;--color-violet-600:#f472b6;--color-violet-900:#fce7f3}
+html.dark[data-accent="emerald"]{--color-violet-50:#0c4632;--color-violet-100:#0d5e43;--color-violet-200:#0e7a56;--color-violet-600:#34d399;--color-violet-900:#d1fae5}
+html.dark[data-accent="cyan"]{--color-violet-50:#0a454b;--color-violet-100:#095d68;--color-violet-200:#08788a;--color-violet-600:#22d3ee;--color-violet-900:#cffafe}
+html.dark[data-accent="amber"]{--color-violet-50:#513d0e;--color-violet-100:#74520e;--color-violet-200:#9c6a0d;--color-violet-600:#fbbf24;--color-violet-900:#fef3c7}
+html.dark[data-accent="fuchsia"]{--color-violet-50:#492353;--color-violet-100:#682a74;--color-violet-200:#8b339a;--color-violet-600:#e879f9;--color-violet-900:#fae8ff}
+
+/* ---- Bold card style (light mode) ---- */
+html:not(.dark)[data-vibe="bold"]{--color-emerald-50:#6ee7b7;--color-emerald-100:#34d399;--color-sky-50:#7dd3fc;--color-sky-100:#38bdf8;--color-orange-50:#fdba74;--color-orange-100:#fb923c;--color-rose-50:#fda4af;--color-rose-100:#fb7185}
+html:not(.dark)[data-vibe="bold"]:not([data-accent]),html:not(.dark)[data-vibe="bold"][data-accent="violet"]{--color-violet-50:#c4b5fd;--color-violet-100:#a78bfa}
+html:not(.dark)[data-vibe="bold"][data-accent="indigo"]{--color-violet-50:#a5b4fc;--color-violet-100:#818cf8}
+html:not(.dark)[data-vibe="bold"][data-accent="blue"]{--color-violet-50:#93c5fd;--color-violet-100:#60a5fa}
+html:not(.dark)[data-vibe="bold"][data-accent="teal"]{--color-violet-50:#5eead4;--color-violet-100:#2dd4bf}
+html:not(.dark)[data-vibe="bold"][data-accent="rose"]{--color-violet-50:#fda4af;--color-violet-100:#fb7185}
+html:not(.dark)[data-vibe="bold"][data-accent="orange"]{--color-violet-50:#fdba74;--color-violet-100:#fb923c}
+html:not(.dark)[data-vibe="bold"][data-accent="pink"]{--color-violet-50:#f9a8d4;--color-violet-100:#f472b6}
+html:not(.dark)[data-vibe="bold"][data-accent="emerald"]{--color-violet-50:#6ee7b7;--color-violet-100:#34d399}
+html:not(.dark)[data-vibe="bold"][data-accent="cyan"]{--color-violet-50:#67e8f9;--color-violet-100:#22d3ee}
+html:not(.dark)[data-vibe="bold"][data-accent="amber"]{--color-violet-50:#fcd34d;--color-violet-100:#fbbf24}
+html:not(.dark)[data-vibe="bold"][data-accent="fuchsia"]{--color-violet-50:#f0abfc;--color-violet-100:#e879f9}
